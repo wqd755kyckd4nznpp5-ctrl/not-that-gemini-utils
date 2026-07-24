@@ -1,0 +1,50 @@
+#!/opt/homebrew/opt/ruby/bin/ruby
+
+$LOAD_PATH.unshift(File.join(__dir__, "..", "lib"))
+
+require "tui/app"
+
+if ARGV.include?("--help") || ARGV.include?("-h")
+  puts <<~HELP
+    not-that-gemini - a Gemini protocol browser
+
+    Usage: gemini [url]
+
+    Navigation:
+      j/k, arrows    Scroll up/down
+      d/u, ctrl+d/u  Page down/up
+      g/G            Top/bottom of page
+      h, backspace   Go back in history
+      o              Open URL bar
+      /              Search in page
+      n              Next search match
+      N              Previous search match
+      zz             Center screen on current position
+      r              Reload current page
+      1-9            Navigate to link (incremental)
+      alt+1-9        Jump directly to link 1-9
+      q, ctrl+c      Quit
+
+    Link Navigation:
+      Typing a digit starts incremental link selection.
+      If multiple links match the prefix, they are highlighted.
+      Keep typing digits to narrow down.
+      Alt+digit bypasses this and opens the link directly.
+
+      Example: Links [1] [10] [11] [124]
+        Press 1     -> highlights [1] [10] [11] [124]
+        Press 1,2   -> highlights [124]
+        Press 1,2,4 -> opens link 124
+        Alt+1       -> opens link 1 immediately
+
+    Links:
+      Gemini links    Purple, navigated inline
+      External links  Orange [EXT], opened in system browser
+      Image links     Teal [IMG], opened in system browser
+  HELP
+  exit 0
+end
+
+url = ARGV[0] || "about:welcome"
+app = TUI::App.new(url)
+Bubbletea.run(app, alt_screen: true, mouse_cell_motion: true)
